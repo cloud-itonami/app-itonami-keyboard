@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerAppviewBuild {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildToolchain: {
-      displayName: 'BuildToolchain';
+    buildStatus: {
+      displayName: 'BuildStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,6 +28,12 @@ export namespace triggerAppviewBuild {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deploymentEnvironment: {
+      displayName: 'DeploymentEnvironment';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +59,28 @@ export namespace triggerAppviewBuild {
       nullable: false;
       type: 'string';
     };
-    isDeployedUpstream: {
-      displayName: 'IsDeployedUpstream';
+    isLive: {
+      displayName: 'IsLive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastBuildTimestamp: {
-      displayName: 'LastBuildTimestamp';
+    lastUpdated: {
+      displayName: 'LastUpdated';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    targetPlatform: {
-      displayName: 'TargetPlatform';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,6 +95,12 @@ export namespace triggerAppviewBuild {
       nullable: false;
       type: 'string';
     };
+    wasmModuleSizeBytes: {
+      displayName: 'WasmModuleSizeBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     workerName: {
       displayName: 'WorkerName';
       multiplicity: false;
@@ -86,12 +110,16 @@ export namespace triggerAppviewBuild {
   };
 
   /**
-   * Record a new build event for the appview deployment, updating the last build timestamp and build status.
+   * Initiates a WASM compilation and deployment pipeline for the appview Cloudflare Worker.
    */
   export interface Params {
-    readonly buildToolchain: ActionParam.PrimitiveType<'string'>;
+    readonly buildStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deploymentEnvironment: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,15 +129,19 @@ export namespace triggerAppviewBuild {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployedUpstream?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastBuildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly targetPlatform: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wasmModuleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +149,7 @@ export namespace triggerAppviewBuild {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new build event for the appview deployment, updating the last build timestamp and build status.
+     * Initiates a WASM compilation and deployment pipeline for the appview Cloudflare Worker.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerAppviewBuild.Params,
@@ -132,29 +164,33 @@ export namespace triggerAppviewBuild {
 }
 
 /**
- * Record a new build event for the appview deployment, updating the last build timestamp and build status.
+ * Initiates a WASM compilation and deployment pipeline for the appview Cloudflare Worker.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} buildToolchain
+ * @param {ActionParam.PrimitiveType<"string">} buildStatus
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} deploymentEnvironment
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployedUpstream]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuildTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} targetPlatform
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [wasmModuleSizeBytes]
  * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface triggerAppviewBuild extends ActionDefinition<triggerAppviewBuild.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerAppviewBuild';
-    description: 'Record a new build event for the appview deployment, updating the last build timestamp and build status.';
+    description: 'Initiates a WASM compilation and deployment pipeline for the appview Cloudflare Worker.';
     displayName: 'Trigger Appview Build';
     modifiedEntities: {
       AppviewDeployment: {

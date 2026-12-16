@@ -1,8 +1,13 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { HardwareComponent } from './HardwareComponent.js';
+import type { CertificationRecord } from './CertificationRecord.js';
+import type { ManufacturingProcess } from './ManufacturingProcess.js';
 import type { DesignDocument } from './DesignDocument.js';
 import type { AppviewDeployment } from './AppviewDeployment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +23,40 @@ import type {
 
 export namespace ProductSku {
   export type PropertyKeys =
-    | 'breakEvenUnits'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAvailable'
+    | 'isDiscontinued'
     | 'layoutVariant'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'retailPriceYen'
     | 'skuCode'
+    | 'switchType'
+    | 'unitCostYen'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly servingDeployments: $SingleLinkAccessor<AppviewDeployment>;
-    readonly sourceDesignDocuments: DesignDocument.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly coveredSkus: $SingleLinkAccessor<DesignDocument>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly servedSkus: $SingleLinkAccessor<AppviewDeployment>;
+    readonly sku: HardwareComponent.ObjectSet;
+    readonly skuViaSkuCertifiedBy: CertificationRecord.ObjectSet;
+    readonly skuViaSkuProducedVia: ManufacturingProcess.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BreakEvenUnits'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly breakEvenUnits: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +90,27 @@ export namespace ProductSku {
     /**
      *   property status: active
      *
-     *   display name: 'IsAvailable'
+     *   display name: 'IsDiscontinued'
      */
-    readonly isAvailable: $PropType['boolean'] | undefined;
+    readonly isDiscontinued: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LayoutVariant'
      */
     readonly layoutVariant: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,6 +123,18 @@ export namespace ProductSku {
      *   display name: 'SkuCode'
      */
     readonly skuCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SwitchType'
+     */
+    readonly switchType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnitCostYen'
+     */
+    readonly unitCostYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +177,7 @@ export interface ProductSku extends $ObjectTypeDefinition {
     strictProps: ProductSku.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductSku';
-    description: 'A stock-keeping unit entry for the KB-SPLIT keyboard, encoding variant information such as layout, switch type, and certification scope.';
+    description: 'A stock-keeping unit representing a sellable configuration of the KB-SPLIT keyboard, including layout variant, switch type, and certification scope.';
     displayName: 'Product SKU';
     icon: {
       type: 'blueprint';
@@ -148,14 +186,19 @@ export interface ProductSku extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servingDeployments: $ObjectMetadata.Link<AppviewDeployment, false>;
-      sourceDesignDocuments: $ObjectMetadata.Link<DesignDocument, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      coveredSkus: $ObjectMetadata.Link<DesignDocument, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      servedSkus: $ObjectMetadata.Link<AppviewDeployment, false>;
+      sku: $ObjectMetadata.Link<HardwareComponent, true>;
+      skuViaSkuCertifiedBy: $ObjectMetadata.Link<CertificationRecord, true>;
+      skuViaSkuProducedVia: $ObjectMetadata.Link<ManufacturingProcess, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +207,9 @@ export interface ProductSku extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BreakEvenUnits'
+       *   display name: 'CanonicalTargetId'
        */
-      breakEvenUnits: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +243,27 @@ export interface ProductSku extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAvailable'
+       *   display name: 'IsDiscontinued'
        */
-      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDiscontinued: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LayoutVariant'
        */
       layoutVariant: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +276,18 @@ export interface ProductSku extends $ObjectTypeDefinition {
        *   display name: 'SkuCode'
        */
       skuCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SwitchType'
+       */
+      switchType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnitCostYen'
+       */
+      unitCostYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HardwareComponent } from './HardwareComponent.js';
+import type { ProductSku } from './ProductSku.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,45 @@ import type {
 
 export namespace ManufacturingProcess {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'cycleTimeSeconds'
     | 'egressPermitted'
     | 'entityId'
-    | 'estimatedCycleTimeSeconds'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isQualityGate'
-    | 'processName'
-    | 'sequenceOrder'
+    | 'isAutomated'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'processStage'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'yieldRate';
+    | 'yieldRatePercent';
 
   export interface Links {
-    readonly consumedComponents: HardwareComponent.ObjectSet;
+    readonly processes: $SingleLinkAccessor<ProductSku>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CycleTimeSeconds'
+     */
+    readonly cycleTimeSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +71,6 @@ export namespace ManufacturingProcess {
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedCycleTimeSeconds'
-     */
-    readonly estimatedCycleTimeSeconds: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,21 +83,33 @@ export namespace ManufacturingProcess {
     /**
      *   property status: active
      *
-     *   display name: 'IsQualityGate'
+     *   display name: 'IsAutomated'
      */
-    readonly isQualityGate: $PropType['boolean'] | undefined;
+    readonly isAutomated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessName'
+     *   display name: 'LastUpdated'
      */
-    readonly processName: $PropType['string'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SequenceOrder'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sequenceOrder: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProcessStage'
+     */
+    readonly processStage: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,9 +125,9 @@ export namespace ManufacturingProcess {
     /**
      *   property status: active
      *
-     *   display name: 'YieldRate'
+     *   display name: 'YieldRatePercent'
      */
-    readonly yieldRate: $PropType['double'] | undefined;
+    readonly yieldRatePercent: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface ManufacturingProcess extends $ObjectTypeDefinition {
     strictProps: ManufacturingProcess.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ManufacturingProcess';
-    description: 'A step in the manufacturing workflow for the KB-SPLIT keyboard, from PCB assembly through final quality inspection.';
+    description: 'A discrete stage in the KB-SPLIT production line, from PCB reflow through final assembly and quality inspection.';
     displayName: 'Manufacturing Process';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ManufacturingProcess extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      consumedComponents: $ObjectMetadata.Link<HardwareComponent, true>;
+      processes: $ObjectMetadata.Link<ProductSku, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface ManufacturingProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CycleTimeSeconds'
+       */
+      cycleTimeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +212,6 @@ export interface ManufacturingProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedCycleTimeSeconds'
-       */
-      estimatedCycleTimeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,21 +224,33 @@ export interface ManufacturingProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsQualityGate'
+       *   display name: 'IsAutomated'
        */
-      isQualityGate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAutomated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessName'
+       *   display name: 'LastUpdated'
        */
-      processName: $PropertyDef<'string', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SequenceOrder'
+       *   display name: 'OntologyVerificationState'
        */
-      sequenceOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProcessStage'
+       */
+      processStage: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,9 +266,9 @@ export interface ManufacturingProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'YieldRate'
+       *   display name: 'YieldRatePercent'
        */
-      yieldRate: $PropertyDef<'double', 'nullable', 'single'>;
+      yieldRatePercent: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.ManufacturingProcess';
     status: 'ACTIVE';

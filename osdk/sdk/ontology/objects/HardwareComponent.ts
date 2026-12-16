@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DesignDocument } from './DesignDocument.js';
-import type { CertificationRecord } from './CertificationRecord.js';
-import type { ManufacturingProcess } from './ManufacturingProcess.js';
+import type { ProductSku } from './ProductSku.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +17,46 @@ import type {
 
 export namespace HardwareComponent {
   export type PropertyKeys =
-    | 'category'
-    | 'componentName'
+    | 'canonicalTargetId'
+    | 'componentCategory'
+    | 'componentPartNumber'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCertified'
-    | 'quantityPerUnit'
+    | 'isCriticalPath'
+    | 'lastUpdated'
+    | 'leadTimeDays'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'unitCostYen'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveringDocuments: $SingleLinkAccessor<DesignDocument>;
-    readonly producingProcesses: $SingleLinkAccessor<ManufacturingProcess>;
-    readonly requiredCertifications: CertificationRecord.ObjectSet;
+    readonly components: $SingleLinkAccessor<ProductSku>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Category'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly category: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ComponentName'
+     *   display name: 'ComponentCategory'
      */
-    readonly componentName: $PropType['string'] | undefined;
+    readonly componentCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentPartNumber'
+     */
+    readonly componentPartNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,15 +90,33 @@ export namespace HardwareComponent {
     /**
      *   property status: active
      *
-     *   display name: 'IsCertified'
+     *   display name: 'IsCriticalPath'
      */
-    readonly isCertified: $PropType['boolean'] | undefined;
+    readonly isCriticalPath: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityPerUnit'
+     *   display name: 'LastUpdated'
      */
-    readonly quantityPerUnit: $PropType['integer'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LeadTimeDays'
+     */
+    readonly leadTimeDays: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +165,7 @@ export interface HardwareComponent extends $ObjectTypeDefinition {
     strictProps: HardwareComponent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HardwareComponent';
-    description: 'A physical component or sub-assembly referenced in the BOM (Bill of Materials) of the KB-SPLIT keyboard, including switches, controllers, and structural parts.';
+    description: 'An individual BOM line item — a physical part used in the KB-SPLIT assembly, such as a microcontroller, switch, or PCB.';
     displayName: 'Hardware Component';
     icon: {
       type: 'blueprint';
@@ -150,15 +174,13 @@ export interface HardwareComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveringDocuments: $ObjectMetadata.Link<DesignDocument, false>;
-      producingProcesses: $ObjectMetadata.Link<ManufacturingProcess, false>;
-      requiredCertifications: $ObjectMetadata.Link<CertificationRecord, true>;
+      components: $ObjectMetadata.Link<ProductSku, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +189,21 @@ export interface HardwareComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Category'
+       *   display name: 'CanonicalTargetId'
        */
-      category: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ComponentName'
+       *   display name: 'ComponentCategory'
        */
-      componentName: $PropertyDef<'string', 'nullable', 'single'>;
+      componentCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentPartNumber'
+       */
+      componentPartNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +237,33 @@ export interface HardwareComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCertified'
+       *   display name: 'IsCriticalPath'
        */
-      isCertified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCriticalPath: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityPerUnit'
+       *   display name: 'LastUpdated'
        */
-      quantityPerUnit: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LeadTimeDays'
+       */
+      leadTimeDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

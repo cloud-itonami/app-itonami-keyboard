@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateCertificationStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appliesToProduct: {
-      displayName: 'AppliesToProduct';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    certificateNumber: {
+      displayName: 'CertificateNumber';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    certificationBody: {
+      displayName: 'CertificationBody';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     certificationStandard: {
       displayName: 'CertificationStandard';
@@ -23,11 +35,11 @@ export namespace updateCertificationStatus {
       nullable: false;
       type: 'string';
     };
-    certifiedDate: {
-      displayName: 'CertifiedDate';
+    certificationStatus: {
+      displayName: 'CertificationStatus';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,22 +65,34 @@ export namespace updateCertificationStatus {
       nullable: false;
       type: 'string';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    issuingBody: {
-      displayName: 'IssuingBody';
+    issuedAt: {
+      displayName: 'IssuedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +110,18 @@ export namespace updateCertificationStatus {
   };
 
   /**
-   * Transition a certification record between planned, in-progress, certified, or expired states, recording the certified date when applicable.
+   * Advances or revokes the certification status of a regulatory record (e.g. PSE, FCC Part 15, CE, FIDO L1).
    */
   export interface Params {
-    readonly appliesToProduct?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly certificateNumber?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly certificationBody: ActionParam.PrimitiveType<'string'>;
 
     readonly certificationStandard: ActionParam.PrimitiveType<'string'>;
 
-    readonly certifiedDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly certificationStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +131,15 @@ export namespace updateCertificationStatus {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuingBody: ActionParam.PrimitiveType<'string'>;
+    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace updateCertificationStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transition a certification record between planned, in-progress, certified, or expired states, recording the certified date when applicable.
+     * Advances or revokes the certification status of a regulatory record (e.g. PSE, FCC Part 15, CE, FIDO L1).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateCertificationStatus.Params,
@@ -132,29 +164,33 @@ export namespace updateCertificationStatus {
 }
 
 /**
- * Transition a certification record between planned, in-progress, certified, or expired states, recording the certified date when applicable.
+ * Advances or revokes the certification status of a regulatory record (e.g. PSE, FCC Part 15, CE, FIDO L1).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [appliesToProduct]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [certificateNumber]
+ * @param {ActionParam.PrimitiveType<"string">} certificationBody
  * @param {ActionParam.PrimitiveType<"string">} certificationStandard
- * @param {ActionParam.PrimitiveType<"timestamp">} [certifiedDate]
+ * @param {ActionParam.PrimitiveType<"string">} certificationStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} issuingBody
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateCertificationStatus extends ActionDefinition<updateCertificationStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateCertificationStatus';
-    description: 'Transition a certification record between planned, in-progress, certified, or expired states, recording the certified date when applicable.';
+    description: 'Advances or revokes the certification status of a regulatory record (e.g. PSE, FCC Part 15, CE, FIDO L1).';
     displayName: 'Update Certification Status';
     modifiedEntities: {
       CertificationRecord: {

@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-keyboard")
   (:iri-base "https://itonami.cloud/ns/kb-split-ergonomic-design#")
-
-  (class :kb-split-ergonomic-design/DesignDocument
-    (:extends [:kotoba/Resource])
-    (:implements [:kb-split-ergonomic-design/DomainGovernedArtifact])
-    (:primary-key :kb-split-ergonomic-design/entityId)
-    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/documentPath :kb-split-ergonomic-design/title :kb-split-ergonomic-design/lineCount :kb-split-ergonomic-design/isCanonical :kb-split-ergonomic-design/lastModified])
-    (:invariant "At most one DesignDocument with isCanonical=true may exist for each design area within a repository.")
-    (:meaning "Establishes which design document is the canonical source of truth for a given design area, preventing conflicting specifications from coexi"))
-
-  (class :kb-split-ergonomic-design/HardwareComponent
-    (:extends [:kotoba/Resource])
-    (:implements [:kb-split-ergonomic-design/DomainGovernedArtifact])
-    (:primary-key :kb-split-ergonomic-design/entityId)
-    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/componentName :kb-split-ergonomic-design/category :kb-split-ergonomic-design/unitCostYen :kb-split-ergonomic-design/quantityPerUnit :kb-split-ergonomic-design/isCertified])
-    (:invariant "A ProductSku with isAvailable=true must have every linked CertificationRecord in status 'certified'.")
-    (:meaning "Enforces that no ProductSku can be activated until all linked CertificationRecords have reached certified status."))
-
-  (class :kb-split-ergonomic-design/CertificationRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:kb-split-ergonomic-design/DomainGovernedArtifact])
-    (:primary-key :kb-split-ergonomic-design/entityId)
-    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/certificationStandard :kb-split-ergonomic-design/issuingBody :kb-split-ergonomic-design/status :kb-split-ergonomic-design/certifiedDate :kb-split-ergonomic-design/appliesToProduct])
-    (:invariant "Every HardwareComponent must be linked to at least one ManufacturingProcess via manufacturingProcessUsesComponent.")
-    (:meaning "Guarantees that every HardwareComponent referenced in the BOM is accounted for in at least one ManufacturingProcess step."))
-
-  (class :kb-split-ergonomic-design/ManufacturingProcess
-    (:extends [:kotoba/Resource])
-    (:implements [:kb-split-ergonomic-design/DomainGovernedArtifact])
-    (:primary-key :kb-split-ergonomic-design/entityId)
-    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/processName :kb-split-ergonomic-design/sequenceOrder :kb-split-ergonomic-design/estimatedCycleTimeSeconds :kb-split-ergonomic-design/yieldRate :kb-split-ergonomic-design/isQualityGate])
-    (:invariant "An AppviewDeployment with isDeployedUpstream=false must not have any linked ProductSku marked as publicly orderable.")
-    (:meaning "Distinguishes between appview deployments that are built locally and those deployed to an upstream Cloudflare account, preventing accidental"))
-
-  (class :kb-split-ergonomic-design/AppviewDeployment
-    (:extends [:kotoba/Resource])
-    (:implements [:kb-split-ergonomic-design/DomainGovernedArtifact])
-    (:primary-key :kb-split-ergonomic-design/entityId)
-    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/workerName :kb-split-ergonomic-design/buildToolchain :kb-split-ergonomic-design/targetPlatform :kb-split-ergonomic-design/isDeployedUpstream :kb-split-ergonomic-design/lastBuildTimestamp])
-    (:invariant "All ManufacturingProcess records linked to a single product must form a total order by sequenceOrder with no duplicates.")
-    (:meaning "Ensures manufacturing process steps are executed in a well-defined sequence without gaps or cycles."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kb-split-ergonomic-design/ProductSku
     (:extends [:kotoba/Resource])
-    (:implements [:kb-split-ergonomic-design/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kb-split-ergonomic-design/entityId)
-    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/skuCode :kb-split-ergonomic-design/layoutVariant :kb-split-ergonomic-design/retailPriceYen :kb-split-ergonomic-design/breakEvenUnits :kb-split-ergonomic-design/isAvailable])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A stock-keeping unit entry for the KB-SPLIT keyboard, encoding variant information such as layout, switch type, and certification scope."))
+    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/skuCode :kb-split-ergonomic-design/layoutVariant :kb-split-ergonomic-design/switchType :kb-split-ergonomic-design/unitCostYen :kb-split-ergonomic-design/retailPriceYen :kb-split-ergonomic-design/isDiscontinued])
+    (:invariant "forall sku: ProductSku -> sku.isDiscontinued == false -> exists cert: CertificationRecord <- skuCertifiedBy -> cert.certificationStatus == '")
+    (:meaning "Enforces that a ProductSku cannot be activated until all required CertificationRecords are in approved status."))
 
-  (relation :kb-split-ergonomic-design/designDocumentCoversComponent
-    (:from :kb-split-ergonomic-design/DesignDocument)
+  (class :kb-split-ergonomic-design/HardwareComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kb-split-ergonomic-design/entityId)
+    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/componentPartNumber :kb-split-ergonomic-design/componentCategory :kb-split-ergonomic-design/unitCostYen :kb-split-ergonomic-design/leadTimeDays :kb-split-ergonomic-design/isCriticalPath :kb-split-ergonomic-design/lastUpdated])
+    (:invariant "forall sku: ProductSku -> sum(c: HardwareComponent <- skuHasComponent -> c.unitCostYen) <= sku.retailPriceYen * 0.6")
+    (:meaning "Aggregates unitCostYen across all HardwareComponents linked to a ProductSku to compute total BOM cost."))
+
+  (class :kb-split-ergonomic-design/CertificationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kb-split-ergonomic-design/entityId)
+    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/certificationBody :kb-split-ergonomic-design/certificationStandard :kb-split-ergonomic-design/certificationStatus :kb-split-ergonomic-design/certificateNumber :kb-split-ergonomic-design/issuedAt :kb-split-ergonomic-design/expiresAt])
+    (:invariant "forall p: ManufacturingProcess -> p.yieldRatePercent >= 95.0")
+    (:meaning "Detects when a ManufacturingProcess yieldRatePercent drops below threshold and flags for investigation."))
+
+  (class :kb-split-ergonomic-design/ManufacturingProcess
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kb-split-ergonomic-design/entityId)
+    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/processStage :kb-split-ergonomic-design/cycleTimeSeconds :kb-split-ergonomic-design/yieldRatePercent :kb-split-ergonomic-design/isAutomated :kb-split-ergonomic-design/lastUpdated])
+    (:invariant "forall doc: DesignDocument -> doc.isAuthoritative == true -> not exists other: DesignDocument <- designDocumentCoversSku -> other.documentTy")
+    (:meaning "Ensures only one DesignDocument per documentType is marked authoritative at any time."))
+
+  (class :kb-split-ergonomic-design/DesignDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kb-split-ergonomic-design/entityId)
+    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/documentTitle :kb-split-ergonomic-design/documentType :kb-split-ergonomic-design/documentPath :kb-split-ergonomic-design/revisionNumber :kb-split-ergonomic-design/isAuthoritative :kb-split-ergonomic-design/lastUpdated])
+    (:invariant "forall d: AppviewDeployment -> d.isLive == true -> d.buildStatus == 'completed'")
+    (:meaning "Prevents an AppviewDeployment from going live if the associated WASM build has not completed successfully."))
+
+  (class :kb-split-ergonomic-design/AppviewDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kb-split-ergonomic-design/entityId)
+    (:required [:kb-split-ergonomic-design/entityId :kb-split-ergonomic-design/workerName :kb-split-ergonomic-design/deploymentEnvironment :kb-split-ergonomic-design/buildStatus :kb-split-ergonomic-design/wasmModuleSizeBytes :kb-split-ergonomic-design/isLive :kb-split-ergonomic-design/lastUpdated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A deployed Cloudflare Worker instance serving the KB-SPLIT appview UI (shadow-cljs + reagent + kotoba-ui) with MCP router relay."))
+
+  (relation :kb-split-ergonomic-design/skuHasComponent
+    (:from :kb-split-ergonomic-design/ProductSku)
     (:to :kb-split-ergonomic-design/HardwareComponent)
     (:foreign-key :kb-split-ergonomic-design/entityId))
 
-  (relation :kb-split-ergonomic-design/hardwareComponentRequiresCertification
-    (:from :kb-split-ergonomic-design/HardwareComponent)
+  (relation :kb-split-ergonomic-design/skuCertifiedBy
+    (:from :kb-split-ergonomic-design/ProductSku)
     (:to :kb-split-ergonomic-design/CertificationRecord)
     (:foreign-key :kb-split-ergonomic-design/entityId))
 
-  (relation :kb-split-ergonomic-design/manufacturingProcessUsesComponent
-    (:from :kb-split-ergonomic-design/ManufacturingProcess)
-    (:to :kb-split-ergonomic-design/HardwareComponent)
-    (:foreign-key :kb-split-ergonomic-design/entityId))
-
-  (relation :kb-split-ergonomic-design/productSkuDerivedFromDesign
+  (relation :kb-split-ergonomic-design/skuProducedVia
     (:from :kb-split-ergonomic-design/ProductSku)
-    (:to :kb-split-ergonomic-design/DesignDocument)
+    (:to :kb-split-ergonomic-design/ManufacturingProcess)
     (:foreign-key :kb-split-ergonomic-design/entityId))
 
-  (relation :kb-split-ergonomic-design/appviewDeploymentServesProduct
+  (relation :kb-split-ergonomic-design/designDocumentCoversSku
+    (:from :kb-split-ergonomic-design/DesignDocument)
+    (:to :kb-split-ergonomic-design/ProductSku)
+    (:foreign-key :kb-split-ergonomic-design/entityId))
+
+  (relation :kb-split-ergonomic-design/appviewDeploymentServesSku
     (:from :kb-split-ergonomic-design/AppviewDeployment)
     (:to :kb-split-ergonomic-design/ProductSku)
     (:foreign-key :kb-split-ergonomic-design/entityId))
 
-  (action :kb-split-ergonomic-design/register-design-document
-    (:target :kb-split-ergonomic-design/DesignDocument)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Register a new canonical design document (spec, ADR, or operator guide) into the KB-SPLIT design ontology with path, title, and canonical flag."))
+  (cross-relation :kb-split-ergonomic-design/kbSplitErgonomicDesignToRepositoryAnchor
+    (:from :kb-split-ergonomic-design/ProductSku)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kb-split-ergonomic-design/repositoryAnchorId))
 
-  (action :kb-split-ergonomic-design/update-certification-status
-    (:target :kb-split-ergonomic-design/CertificationRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Transition a certification record between planned, in-progress, certified, or expired states, recording the certified date when applicable."))
-
-  (action :kb-split-ergonomic-design/record-manufacturing-yield
-    (:target :kb-split-ergonomic-design/ManufacturingProcess)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Update the yield rate and cycle time for a manufacturing process step based on production run data."))
+  (cross-relation :kb-split-ergonomic-design/kbSplitErgonomicDesignToCanonicalParent
+    (:from :kb-split-ergonomic-design/ProductSku)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kb-split-ergonomic-design/canonicalTargetId))
 
   (action :kb-split-ergonomic-design/activate-product-sku
     (:target :kb-split-ergonomic-design/ProductSku)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a product SKU as available for order, validating that all required certifications are in certified status."))
+    (:meaning "Transitions a ProductSku from draft to active status, enabling order intake and manufacturing scheduling."))
+
+  (action :kb-split-ergonomic-design/record-manufacturing-yield
+    (:target :kb-split-ergonomic-design/ManufacturingProcess)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a yield measurement to a ManufacturingProcess stage, updating the observed yieldRatePercent."))
+
+  (action :kb-split-ergonomic-design/register-design-document
+    (:target :kb-split-ergonomic-design/DesignDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new or revised design document into the ontology, linking it to the authoritative design canon."))
 
   (action :kb-split-ergonomic-design/trigger-appview-build
     (:target :kb-split-ergonomic-design/AppviewDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a new build event for the appview deployment, updating the last build timestamp and build status."))
+    (:meaning "Initiates a WASM compilation and deployment pipeline for the appview Cloudflare Worker."))
+
+  (action :kb-split-ergonomic-design/update-certification-status
+    (:target :kb-split-ergonomic-design/CertificationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances or revokes the certification status of a regulatory record (e.g. PSE, FCC Part 15, CE, FIDO L1)."))
 
 )

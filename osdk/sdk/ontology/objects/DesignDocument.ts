@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HardwareComponent } from './HardwareComponent.js';
 import type { ProductSku } from './ProductSku.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,25 +17,34 @@ import type {
 
 export namespace DesignDocument {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'documentPath'
+    | 'documentTitle'
+    | 'documentType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCanonical'
-    | 'lastModified'
-    | 'lineCount'
-    | 'title'
+    | 'isAuthoritative'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionNumber'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredComponents: HardwareComponent.ObjectSet;
-    readonly derivedSkus: $SingleLinkAccessor<ProductSku>;
+    readonly document: ProductSku.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +57,18 @@ export namespace DesignDocument {
      *   display name: 'DocumentPath'
      */
     readonly documentPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentTitle'
+     */
+    readonly documentTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentType'
+     */
+    readonly documentType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +96,33 @@ export namespace DesignDocument {
     /**
      *   property status: active
      *
-     *   display name: 'IsCanonical'
+     *   display name: 'IsAuthoritative'
      */
-    readonly isCanonical: $PropType['boolean'] | undefined;
+    readonly isAuthoritative: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'LastUpdated'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lineCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevisionNumber'
+     */
+    readonly revisionNumber: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +165,7 @@ export interface DesignDocument extends $ObjectTypeDefinition {
     strictProps: DesignDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DesignDocument';
-    description: 'A canonical design artifact such as the ergonomic split keyboard design spec or an ADR, stored as a markdown or EDN file in the repository.';
+    description: 'An authoritative design artifact — mechanism diagrams, USB topology specs, BOM sheets, or ergonomic split layout specifications.';
     displayName: 'Design Document';
     icon: {
       type: 'blueprint';
@@ -148,19 +174,24 @@ export interface DesignDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredComponents: $ObjectMetadata.Link<HardwareComponent, true>;
-      derivedSkus: $ObjectMetadata.Link<ProductSku, false>;
+      document: $ObjectMetadata.Link<ProductSku, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,6 +204,18 @@ export interface DesignDocument extends $ObjectTypeDefinition {
        *   display name: 'DocumentPath'
        */
       documentPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentTitle'
+       */
+      documentTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentType'
+       */
+      documentType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +243,33 @@ export interface DesignDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCanonical'
+       *   display name: 'IsAuthoritative'
        */
-      isCanonical: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAuthoritative: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'LastUpdated'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineCount'
+       *   display name: 'OntologyVerificationState'
        */
-      lineCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'RepositoryAnchorId'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevisionNumber'
+       */
+      revisionNumber: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-keyboard under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objDesignDocument = defineObject({
-  apiName: "DesignDocument",
-  displayName: "Design Document",
-  pluralDisplayName: "Design Documents",
-  description: "A canonical design artifact such as the ergonomic split keyboard design spec or an ADR, stored as a markdown or EDN file in the repository.",
+export const objProductSku = defineObject({
+  apiName: "ProductSku",
+  displayName: "Product SKU",
+  pluralDisplayName: "Product SKUs",
+  description: "A stock-keeping unit representing a sellable configuration of the KB-SPLIT keyboard, including layout variant, switch type, and certification scope.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    documentPath: str(),
-    title: str(),
-    lineCount: int(),
-    isCanonical: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    skuCode: str(),
+    layoutVariant: str(),
+    switchType: str(),
+    unitCostYen: dbl(),
+    retailPriceYen: dbl(),
+    isDiscontinued: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +156,25 @@ export const objHardwareComponent = defineObject({
   apiName: "HardwareComponent",
   displayName: "Hardware Component",
   pluralDisplayName: "Hardware Components",
-  description: "A physical component or sub-assembly referenced in the BOM (Bill of Materials) of the KB-SPLIT keyboard, including switches, controllers, and structural parts.",
+  description: "An individual BOM line item — a physical part used in the KB-SPLIT assembly, such as a microcontroller, switch, or PCB.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    componentName: str(),
-    category: str(),
+    componentPartNumber: str(),
+    componentCategory: str(),
     unitCostYen: dbl(),
-    quantityPerUnit: int(),
-    isCertified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    leadTimeDays: int(),
+    isCriticalPath: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +184,25 @@ export const objCertificationRecord = defineObject({
   apiName: "CertificationRecord",
   displayName: "Certification Record",
   pluralDisplayName: "Certification Records",
-  description: "A regulatory or standards certification applicable to the KB-SPLIT product, such as PSE, FCC Part 15, CE, or FIDO Alliance Level 1.",
+  description: "A regulatory or standards-body certification (PSE, FCC Part 15, CE, FIDO Alliance L1) associated with a product SKU.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    certificationBody: str(),
     certificationStandard: str(),
-    issuingBody: str(),
-    status: str(),
-    certifiedDate: ts(),
-    appliesToProduct: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    certificationStatus: str(),
+    certificateNumber: str(),
+    issuedAt: ts(),
+    expiresAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +212,52 @@ export const objManufacturingProcess = defineObject({
   apiName: "ManufacturingProcess",
   displayName: "Manufacturing Process",
   pluralDisplayName: "Manufacturing Processes",
-  description: "A step in the manufacturing workflow for the KB-SPLIT keyboard, from PCB assembly through final quality inspection.",
+  description: "A discrete stage in the KB-SPLIT production line, from PCB reflow through final assembly and quality inspection.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    processName: str(),
-    sequenceOrder: int(),
-    estimatedCycleTimeSeconds: int(),
-    yieldRate: dbl(),
-    isQualityGate: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    processStage: str(),
+    cycleTimeSeconds: int(),
+    yieldRatePercent: dbl(),
+    isAutomated: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDesignDocument = defineObject({
+  apiName: "DesignDocument",
+  displayName: "Design Document",
+  pluralDisplayName: "Design Documents",
+  description: "An authoritative design artifact — mechanism diagrams, USB topology specs, BOM sheets, or ergonomic split layout specifications.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    documentTitle: str(),
+    documentType: str(),
+    documentPath: str(),
+    revisionNumber: int(),
+    isAuthoritative: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,195 +267,202 @@ export const objAppviewDeployment = defineObject({
   apiName: "AppviewDeployment",
   displayName: "Appview Deployment",
   pluralDisplayName: "Appview Deployments",
-  description: "The Cloudflare Worker-based appview surface that serves the KB-SPLIT keyboard UI and MCP router, built with shadow-cljs, reagent, and kotoba-ui targeting WASM.",
+  description: "A deployed Cloudflare Worker instance serving the KB-SPLIT appview UI (shadow-cljs + reagent + kotoba-ui) with MCP router relay.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     workerName: str(),
-    buildToolchain: str(),
-    targetPlatform: str(),
-    isDeployedUpstream: bool(),
-    lastBuildTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    deploymentEnvironment: str(),
+    buildStatus: str(),
+    wasmModuleSizeBytes: int(),
+    isLive: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objProductSku = defineObject({
-  apiName: "ProductSku",
-  displayName: "Product SKU",
-  pluralDisplayName: "Product SKUs",
-  description: "A stock-keeping unit entry for the KB-SPLIT keyboard, encoding variant information such as layout, switch type, and certification scope.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    skuCode: str(),
-    layoutVariant: str(),
-    retailPriceYen: dbl(),
-    breakEvenUnits: int(),
-    isAvailable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkDesignDocumentCoversComponent = defineLink({
-  apiName: "designDocumentCoversComponent",
+export const linkSkuHasComponent = defineLink({
+  apiName: "skuHasComponent",
   one: {
-    object: objDesignDocument,
+    object: objProductSku,
     metadata: {
-      apiName: "coveredComponents",
-      displayName: "coveredComponents",
-      pluralDisplayName: "coveredComponents",
+      apiName: "sku",
+      displayName: "sku",
+      pluralDisplayName: "sku",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objHardwareComponent,
     metadata: {
-      apiName: "coveringDocuments",
-      displayName: "coveringDocuments",
-      pluralDisplayName: "coveringDocuments",
+      apiName: "components",
+      displayName: "components",
+      pluralDisplayName: "components",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHardwareComponentRequiresCertification = defineLink({
-  apiName: "hardwareComponentRequiresCertification",
+export const linkSkuCertifiedBy = defineLink({
+  apiName: "skuCertifiedBy",
   one: {
-    object: objHardwareComponent,
+    object: objProductSku,
     metadata: {
-      apiName: "requiredCertifications",
-      displayName: "requiredCertifications",
-      pluralDisplayName: "requiredCertifications",
+      apiName: "skuViaSkuCertifiedBy",
+      displayName: "skuViaSkuCertifiedBy",
+      pluralDisplayName: "skuViaSkuCertifiedBy",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCertificationRecord,
     metadata: {
-      apiName: "applicableComponents",
-      displayName: "applicableComponents",
-      pluralDisplayName: "applicableComponents",
+      apiName: "certifications",
+      displayName: "certifications",
+      pluralDisplayName: "certifications",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkManufacturingProcessUsesComponent = defineLink({
-  apiName: "manufacturingProcessUsesComponent",
-  one: {
-    object: objManufacturingProcess,
-    metadata: {
-      apiName: "consumedComponents",
-      displayName: "consumedComponents",
-      pluralDisplayName: "consumedComponents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objHardwareComponent,
-    metadata: {
-      apiName: "producingProcesses",
-      displayName: "producingProcesses",
-      pluralDisplayName: "producingProcesses",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProductSkuDerivedFromDesign = defineLink({
-  apiName: "productSkuDerivedFromDesign",
+export const linkSkuProducedVia = defineLink({
+  apiName: "skuProducedVia",
   one: {
     object: objProductSku,
     metadata: {
-      apiName: "sourceDesignDocuments",
-      displayName: "sourceDesignDocuments",
-      pluralDisplayName: "sourceDesignDocuments",
+      apiName: "skuViaSkuProducedVia",
+      displayName: "skuViaSkuProducedVia",
+      pluralDisplayName: "skuViaSkuProducedVia",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDesignDocument,
+    object: objManufacturingProcess,
     metadata: {
-      apiName: "derivedSkus",
-      displayName: "derivedSkus",
-      pluralDisplayName: "derivedSkus",
+      apiName: "processes",
+      displayName: "processes",
+      pluralDisplayName: "processes",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppviewDeploymentServesProduct = defineLink({
-  apiName: "appviewDeploymentServesProduct",
+export const linkDesignDocumentCoversSku = defineLink({
+  apiName: "designDocumentCoversSku",
+  one: {
+    object: objDesignDocument,
+    metadata: {
+      apiName: "document",
+      displayName: "document",
+      pluralDisplayName: "document",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductSku,
+    metadata: {
+      apiName: "coveredSkus",
+      displayName: "coveredSkus",
+      pluralDisplayName: "coveredSkus",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAppviewDeploymentServesSku = defineLink({
+  apiName: "appviewDeploymentServesSku",
   one: {
     object: objAppviewDeployment,
     metadata: {
-      apiName: "displayedSkus",
-      displayName: "displayedSkus",
-      pluralDisplayName: "displayedSkus",
+      apiName: "deployment",
+      displayName: "deployment",
+      pluralDisplayName: "deployment",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProductSku,
     metadata: {
-      apiName: "servingDeployments",
-      displayName: "servingDeployments",
-      pluralDisplayName: "servingDeployments",
+      apiName: "servedSkus",
+      displayName: "servedSkus",
+      pluralDisplayName: "servedSkus",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionRegisterDesignDocument = defineCreateObjectAction({
-  objectType: objDesignDocument,
-  apiName: "register-design-document",
-  displayName: "Register Design Document",
-  description: "Register a new canonical design document (spec, ADR, or operator guide) into the KB-SPLIT design ontology with path, title, and canonical flag.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    documentPath: reqStr(),
-    title: reqStr(),
-    lineCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kbSplitErgonomicDesignToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kbSplitErgonomicDesignGovernedRecords",
+      displayName: "kbSplitErgonomicDesignGovernedRecords",
+      pluralDisplayName: "kbSplitErgonomicDesignGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objProductSku,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionUpdateCertificationStatus = defineCreateObjectAction({
-  objectType: objCertificationRecord,
-  apiName: "update-certification-status",
-  displayName: "Update Certification Status",
-  description: "Transition a certification record between planned, in-progress, certified, or expired states, recording the certified date when applicable.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "kbSplitErgonomicDesignToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kbSplitErgonomicDesignDomainItems",
+      displayName: "kbSplitErgonomicDesignDomainItems",
+      pluralDisplayName: "kbSplitErgonomicDesignDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductSku,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionActivateProductSku = defineCreateObjectAction({
+  objectType: objProductSku,
+  apiName: "activate-product-sku",
+  displayName: "Activate Product SKU",
+  description: "Transitions a ProductSku from draft to active status, enabling order intake and manufacturing scheduling.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    certificationStandard: reqStr(),
-    issuingBody: reqStr(),
-    status: reqStr(),
+    skuCode: reqStr(),
+    layoutVariant: reqStr(),
+    switchType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +475,13 @@ export const actionRecordManufacturingYield = defineCreateObjectAction({
   objectType: objManufacturingProcess,
   apiName: "record-manufacturing-yield",
   displayName: "Record Manufacturing Yield",
-  description: "Update the yield rate and cycle time for a manufacturing process step based on production run data.",
+  description: "Appends a yield measurement to a ManufacturingProcess stage, updating the observed yieldRatePercent.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    processName: reqStr(),
-    sequenceOrder: reqInt(),
-    estimatedCycleTimeSeconds: reqInt(),
+    processStage: reqStr(),
+    cycleTimeSeconds: reqInt(),
+    yieldRatePercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,17 +490,17 @@ export const actionRecordManufacturingYield = defineCreateObjectAction({
   },
 });
 
-export const actionActivateProductSku = defineCreateObjectAction({
-  objectType: objProductSku,
-  apiName: "activate-product-sku",
-  displayName: "Activate Product SKU",
-  description: "Mark a product SKU as available for order, validating that all required certifications are in certified status.",
+export const actionRegisterDesignDocument = defineCreateObjectAction({
+  objectType: objDesignDocument,
+  apiName: "register-design-document",
+  displayName: "Register Design Document",
+  description: "Registers a new or revised design document into the ontology, linking it to the authoritative design canon.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    skuCode: reqStr(),
-    layoutVariant: reqStr(),
-    retailPriceYen: reqDbl(),
+    documentTitle: reqStr(),
+    documentType: reqStr(),
+    documentPath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +513,32 @@ export const actionTriggerAppviewBuild = defineCreateObjectAction({
   objectType: objAppviewDeployment,
   apiName: "trigger-appview-build",
   displayName: "Trigger Appview Build",
-  description: "Record a new build event for the appview deployment, updating the last build timestamp and build status.",
+  description: "Initiates a WASM compilation and deployment pipeline for the appview Cloudflare Worker.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workerName: reqStr(),
-    buildToolchain: reqStr(),
-    targetPlatform: reqStr(),
+    deploymentEnvironment: reqStr(),
+    buildStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateCertificationStatus = defineCreateObjectAction({
+  objectType: objCertificationRecord,
+  apiName: "update-certification-status",
+  displayName: "Update Certification Status",
+  description: "Advances or revokes the certification status of a regulatory record (e.g. PSE, FCC Part 15, CE, FIDO L1).",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    certificationBody: reqStr(),
+    certificationStandard: reqStr(),
+    certificationStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

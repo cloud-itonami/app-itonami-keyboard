@@ -14,8 +14,10 @@ export {
   AppviewDeployment,
   CertificationRecord,
   DesignDocument,
+  RepositoryAnchor,
   HardwareComponent,
   ManufacturingProcess,
+  SekaiShushuDomain,
   ProductSku,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

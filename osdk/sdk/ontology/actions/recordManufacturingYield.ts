@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordManufacturingYield {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    cycleTimeSeconds: {
+      displayName: 'CycleTimeSeconds';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -29,12 +41,6 @@ export namespace recordManufacturingYield {
       nullable: false;
       type: 'string';
     };
-    estimatedCycleTimeSeconds: {
-      displayName: 'EstimatedCycleTimeSeconds';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,23 +53,35 @@ export namespace recordManufacturingYield {
       nullable: false;
       type: 'string';
     };
-    isQualityGate: {
-      displayName: 'IsQualityGate';
+    isAutomated: {
+      displayName: 'IsAutomated';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    processName: {
-      displayName: 'ProcessName';
+    lastUpdated: {
+      displayName: 'LastUpdated';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    processStage: {
+      displayName: 'ProcessStage';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sequenceOrder: {
-      displayName: 'SequenceOrder';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,47 +95,53 @@ export namespace recordManufacturingYield {
       nullable: false;
       type: 'string';
     };
-    yieldRate: {
-      displayName: 'YieldRate';
+    yieldRatePercent: {
+      displayName: 'YieldRatePercent';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
     };
   };
 
   /**
-   * Update the yield rate and cycle time for a manufacturing process step based on production run data.
+   * Appends a yield measurement to a ManufacturingProcess stage, updating the observed yieldRatePercent.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly cycleTimeSeconds: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly estimatedCycleTimeSeconds: ActionParam.PrimitiveType<'integer'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isQualityGate?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isAutomated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly processName: ActionParam.PrimitiveType<'string'>;
+    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sequenceOrder: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly processStage: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly yieldRate?: ActionParam.PrimitiveType<'double'> | null;
+    readonly yieldRatePercent: ActionParam.PrimitiveType<'double'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the yield rate and cycle time for a manufacturing process step based on production run data.
+     * Appends a yield measurement to a ManufacturingProcess stage, updating the observed yieldRatePercent.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordManufacturingYield.Params,
@@ -132,29 +156,32 @@ export namespace recordManufacturingYield {
 }
 
 /**
- * Update the yield rate and cycle time for a manufacturing process step based on production run data.
+ * Appends a yield measurement to a ManufacturingProcess stage, updating the observed yieldRatePercent.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} cycleTimeSeconds
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"integer">} estimatedCycleTimeSeconds
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isQualityGate]
- * @param {ActionParam.PrimitiveType<"string">} processName
- * @param {ActionParam.PrimitiveType<"integer">} sequenceOrder
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAutomated]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} processStage
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"double">} [yieldRate]
+ * @param {ActionParam.PrimitiveType<"double">} yieldRatePercent
  */
 export interface recordManufacturingYield extends ActionDefinition<recordManufacturingYield.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordManufacturingYield';
-    description: 'Update the yield rate and cycle time for a manufacturing process step based on production run data.';
+    description: 'Appends a yield measurement to a ManufacturingProcess stage, updating the observed yieldRatePercent.';
     displayName: 'Record Manufacturing Yield';
     modifiedEntities: {
       ManufacturingProcess: {

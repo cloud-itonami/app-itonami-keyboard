@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-keyboard
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.kbsplitergonomicdesign.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-keyboard")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 8549)
+    (:md/sha256 "05027e9ed7519ba06668a8b8eeb5538c6a928d786347cb4e6718d5248dbe0329"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 6187)
+    (:md/sha256 "b60c87d68dbd79940bd5c08c7a5d515748d34023558473f61a2c37fc01cc5da3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/260407-keyboard-ergonomic-split-fido2-design.md")
+    (:md/role :doc)
+    (:md/bytes 23503)
+    (:md/sha256 "04a9ef6ae1c84f6e1403ce7f5fd2debe825fae52400617388c7f10709023444e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/adr/0001-appview-not-deployed-upstream-missing.md")
+    (:md/role :adr)
+    (:md/bytes 5078)
+    (:md/sha256 "5ce31c3dd6cd9d6da2624bac2153162d90fb4b26f0b0062c48b07ea92832a600"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9726)
+    (:md/sha256 "9e01c09787d32f9f2098ceefc70b7fb7ba53953c1e851e59eaa6cf837eef3d90"))
+
+)

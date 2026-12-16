@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateProductSku {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    breakEvenUnits: {
-      displayName: 'BreakEvenUnits';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,8 +47,8 @@ export namespace activateProductSku {
       nullable: false;
       type: 'string';
     };
-    isAvailable: {
-      displayName: 'IsAvailable';
+    isDiscontinued: {
+      displayName: 'IsDiscontinued';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -59,10 +59,22 @@ export namespace activateProductSku {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     retailPriceYen: {
       displayName: 'RetailPriceYen';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
     };
     skuCode: {
@@ -70,6 +82,18 @@ export namespace activateProductSku {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    switchType: {
+      displayName: 'SwitchType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    unitCostYen: {
+      displayName: 'UnitCostYen';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,10 @@ export namespace activateProductSku {
   };
 
   /**
-   * Mark a product SKU as available for order, validating that all required certifications are in certified status.
+   * Transitions a ProductSku from draft to active status, enabling order intake and manufacturing scheduling.
    */
   export interface Params {
-    readonly breakEvenUnits?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +125,21 @@ export namespace activateProductSku {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAvailable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDiscontinued?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly layoutVariant: ActionParam.PrimitiveType<'string'>;
 
-    readonly retailPriceYen: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly retailPriceYen?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly skuCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly switchType: ActionParam.PrimitiveType<'string'>;
+
+    readonly unitCostYen?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace activateProductSku {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a product SKU as available for order, validating that all required certifications are in certified status.
+     * Transitions a ProductSku from draft to active status, enabling order intake and manufacturing scheduling.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateProductSku.Params,
@@ -132,29 +164,33 @@ export namespace activateProductSku {
 }
 
 /**
- * Mark a product SKU as available for order, validating that all required certifications are in certified status.
+ * Transitions a ProductSku from draft to active status, enabling order intake and manufacturing scheduling.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [breakEvenUnits]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAvailable]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDiscontinued]
  * @param {ActionParam.PrimitiveType<"string">} layoutVariant
- * @param {ActionParam.PrimitiveType<"double">} retailPriceYen
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [retailPriceYen]
  * @param {ActionParam.PrimitiveType<"string">} skuCode
+ * @param {ActionParam.PrimitiveType<"string">} switchType
+ * @param {ActionParam.PrimitiveType<"double">} [unitCostYen]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateProductSku extends ActionDefinition<activateProductSku.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateProductSku';
-    description: 'Mark a product SKU as available for order, validating that all required certifications are in certified status.';
+    description: 'Transitions a ProductSku from draft to active status, enabling order intake and manufacturing scheduling.';
     displayName: 'Activate Product SKU';
     modifiedEntities: {
       ProductSku: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HardwareComponent } from './HardwareComponent.js';
+import type { ProductSku } from './ProductSku.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,46 @@ import type {
 
 export namespace CertificationRecord {
   export type PropertyKeys =
-    | 'appliesToProduct'
+    | 'canonicalTargetId'
+    | 'certificateNumber'
+    | 'certificationBody'
     | 'certificationStandard'
-    | 'certifiedDate'
+    | 'certificationStatus'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
-    | 'issuingBody'
-    | 'status'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly applicableComponents: $SingleLinkAccessor<HardwareComponent>;
+    readonly certifications: $SingleLinkAccessor<ProductSku>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppliesToProduct'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appliesToProduct: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CertificateNumber'
+     */
+    readonly certificateNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CertificationBody'
+     */
+    readonly certificationBody: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +66,9 @@ export namespace CertificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CertifiedDate'
+     *   display name: 'CertificationStatus'
      */
-    readonly certifiedDate: $PropType['timestamp'] | undefined;
+    readonly certificationStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +96,33 @@ export namespace CertificationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuingBody'
+     *   display name: 'IssuedAt'
      */
-    readonly issuingBody: $PropType['string'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface CertificationRecord extends $ObjectTypeDefinition {
     strictProps: CertificationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CertificationRecord';
-    description: 'A regulatory or standards certification applicable to the KB-SPLIT product, such as PSE, FCC Part 15, CE, or FIDO Alliance Level 1.';
+    description: 'A regulatory or standards-body certification (PSE, FCC Part 15, CE, FIDO Alliance L1) associated with a product SKU.';
     displayName: 'Certification Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface CertificationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applicableComponents: $ObjectMetadata.Link<HardwareComponent, false>;
+      certifications: $ObjectMetadata.Link<ProductSku, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,21 @@ export interface CertificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppliesToProduct'
+       *   display name: 'CanonicalTargetId'
        */
-      appliesToProduct: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CertificateNumber'
+       */
+      certificateNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CertificationBody'
+       */
+      certificationBody: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +213,9 @@ export interface CertificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CertifiedDate'
+       *   display name: 'CertificationStatus'
        */
-      certifiedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      certificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +243,33 @@ export interface CertificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuingBody'
+       *   display name: 'IssuedAt'
        */
-      issuingBody: $PropertyDef<'string', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'OntologyVerificationState'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

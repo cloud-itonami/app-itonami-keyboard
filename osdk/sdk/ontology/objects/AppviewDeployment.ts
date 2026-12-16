@@ -17,36 +17,52 @@ import type {
 
 export namespace AppviewDeployment {
   export type PropertyKeys =
-    | 'buildToolchain'
+    | 'buildStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deploymentEnvironment'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployedUpstream'
-    | 'lastBuildTimestamp'
-    | 'targetPlatform'
+    | 'isLive'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
+    | 'wasmModuleSizeBytes'
     | 'workerName';
 
   export interface Links {
-    readonly displayedSkus: ProductSku.ObjectSet;
+    readonly deployment: ProductSku.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildToolchain'
+     *   display name: 'BuildStatus'
      */
-    readonly buildToolchain: $PropType['string'] | undefined;
+    readonly buildStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeploymentEnvironment'
+     */
+    readonly deploymentEnvironment: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +90,27 @@ export namespace AppviewDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployedUpstream'
+     *   display name: 'IsLive'
      */
-    readonly isDeployedUpstream: $PropType['boolean'] | undefined;
+    readonly isLive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastBuildTimestamp'
+     *   display name: 'LastUpdated'
      */
-    readonly lastBuildTimestamp: $PropType['timestamp'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetPlatform'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetPlatform: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,6 +123,12 @@ export namespace AppviewDeployment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WasmModuleSizeBytes'
+     */
+    readonly wasmModuleSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface AppviewDeployment extends $ObjectTypeDefinition {
     strictProps: AppviewDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppviewDeployment';
-    description: 'The Cloudflare Worker-based appview surface that serves the KB-SPLIT keyboard UI and MCP router, built with shadow-cljs, reagent, and kotoba-ui targeting WASM.';
+    description: 'A deployed Cloudflare Worker instance serving the KB-SPLIT appview UI (shadow-cljs + reagent + kotoba-ui) with MCP router relay.';
     displayName: 'Appview Deployment';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface AppviewDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      displayedSkus: $ObjectMetadata.Link<ProductSku, true>;
+      deployment: $ObjectMetadata.Link<ProductSku, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +189,27 @@ export interface AppviewDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildToolchain'
+       *   display name: 'BuildStatus'
        */
-      buildToolchain: $PropertyDef<'string', 'nullable', 'single'>;
+      buildStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeploymentEnvironment'
+       */
+      deploymentEnvironment: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +237,27 @@ export interface AppviewDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployedUpstream'
+       *   display name: 'IsLive'
        */
-      isDeployedUpstream: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastBuildTimestamp'
+       *   display name: 'LastUpdated'
        */
-      lastBuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetPlatform'
+       *   display name: 'OntologyVerificationState'
        */
-      targetPlatform: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,6 +270,12 @@ export interface AppviewDeployment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WasmModuleSizeBytes'
+       */
+      wasmModuleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

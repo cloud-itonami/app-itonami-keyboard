@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDesignDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -19,6 +25,18 @@ export namespace registerDesignDocument {
     };
     documentPath: {
       displayName: 'DocumentPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    documentTitle: {
+      displayName: 'DocumentTitle';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    documentType: {
+      displayName: 'DocumentType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,29 +65,35 @@ export namespace registerDesignDocument {
       nullable: false;
       type: 'string';
     };
-    isCanonical: {
-      displayName: 'IsCanonical';
+    isAuthoritative: {
+      displayName: 'IsAuthoritative';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    lastUpdated: {
+      displayName: 'LastUpdated';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    lineCount: {
-      displayName: 'LineCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    title: {
-      displayName: 'Title';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionNumber: {
+      displayName: 'RevisionNumber';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,18 @@ export namespace registerDesignDocument {
   };
 
   /**
-   * Register a new canonical design document (spec, ADR, or operator guide) into the KB-SPLIT design ontology with path, title, and canonical flag.
+   * Registers a new or revised design document into the ontology, linking it to the authoritative design canon.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly documentPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly documentTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly documentType: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +131,15 @@ export namespace registerDesignDocument {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCanonical?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isAuthoritative?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly lineCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revisionNumber?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace registerDesignDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new canonical design document (spec, ADR, or operator guide) into the KB-SPLIT design ontology with path, title, and canonical flag.
+     * Registers a new or revised design document into the ontology, linking it to the authoritative design canon.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDesignDocument.Params,
@@ -132,29 +164,33 @@ export namespace registerDesignDocument {
 }
 
 /**
- * Register a new canonical design document (spec, ADR, or operator guide) into the KB-SPLIT design ontology with path, title, and canonical flag.
+ * Registers a new or revised design document into the ontology, linking it to the authoritative design canon.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} documentPath
+ * @param {ActionParam.PrimitiveType<"string">} documentTitle
+ * @param {ActionParam.PrimitiveType<"string">} documentType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCanonical]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"integer">} lineCount
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAuthoritative]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [revisionNumber]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDesignDocument extends ActionDefinition<registerDesignDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDesignDocument';
-    description: 'Register a new canonical design document (spec, ADR, or operator guide) into the KB-SPLIT design ontology with path, title, and canonical flag.';
+    description: 'Registers a new or revised design document into the ontology, linking it to the authoritative design canon.';
     displayName: 'Register Design Document';
     modifiedEntities: {
       DesignDocument: {
